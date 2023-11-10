@@ -43,3 +43,17 @@ Next, make sure you saved all your files and run modimporter then start your gam
 
 Press CTRL+D, and if you started your game in debug mode and you are in the House of Hades, you should see this :
 ![](https://imgur.com/if1uF12.png)
+
+### Explanation
+
+`OnAnyLoad` is an engine trigger, more commonly referred to as an event, that happens whenever a map is loaded.
+
+We pass it the argument `DeathArea`, which is the internal name for the House of Hades map. This means we only want our code to run if it loads this map.
+
+Then the second argument passed is a function, with the generic argument `triggerArgs`. You can ignore the `triggerArgs` as it's not relevant here.
+
+This function is the code that will be executed when the event occurs.
+
+`DebugPrint` is an engine function, meaning it is defined in the game's engine and not in LUA. It takes as argument an object which is why we put curly brackets inside the parentheses.
+
+Inside that object we define `Text`, and that is what this function displays in game.
