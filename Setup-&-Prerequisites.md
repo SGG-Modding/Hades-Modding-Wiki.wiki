@@ -1,5 +1,3 @@
-## Setup & Prerequisites
-
 - Some development experience is recommended but not required, as Hades is a very simple game to make mods for. Hades mods are made in the [LUA language](https://www.lua.org/manual/5.2/), with data files being in SJSON.
 - You need to have installed [Mod Utility](https://www.nexusmods.com/hades/mods/27), using [Mod Importer](https://www.nexusmods.com/hades/mods/26).
 - You need an IDE (Integrated Development Environment). It's a software that makes writing code simpler. For Hades, it's recommended to use [Visual Studio Code](https://code.visualstudio.com/download), though there are many others available. **This tutorial will be using VS Code.**
