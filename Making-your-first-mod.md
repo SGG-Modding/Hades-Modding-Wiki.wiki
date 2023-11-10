@@ -57,3 +57,7 @@ This function is the code that will be executed when the event occurs.
 `DebugPrint` is an engine function, meaning it is defined in the game's engine and not in LUA. It takes as argument an object which is why we put curly brackets inside the parentheses.
 
 Inside that object we define `Text`, and that is what this function displays in game.
+
+### Conclusion
+
+From this basic mod you can do a ton of things, and it's a good idea to experiment. Look at existing mods and the game code in the `Scripts` folder and try modifying them from your mod, as it's good practice for the future.
