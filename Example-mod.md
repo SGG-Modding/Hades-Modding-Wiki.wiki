@@ -1,3 +1,7 @@
+In this part you will be shown an example of the process of making a mod.
+
+The mod we will make adds a new keepsake and a way to obtain it, and covers LUA, SJSON and adding new assets.
+
 ### Adding the new keepsake
 
 First, I make a mod as shown in the section above with no code yet. I only have the `MyMod` folder with `modfile.txt`, `config.lua` and `main.lua`.
