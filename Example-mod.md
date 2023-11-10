@@ -10,9 +10,11 @@ First, I make a mod as shown in the section above with no code yet. I only have 
 Since we want to make a new keepsake, we'll need to see how the existing keepsakes are made.
 
 Cerberus' keepsake is called `Old Spiked Collar` in game, so we search that name in `Helptext`.
+
 ![](https://imgur.com/cknwYst.png)
 
 We find that it's called `MaxHealthKeepsakeTrait` internally, so we search that name in `Scripts`. 
+
 ![](https://imgur.com/4frKloa.png)
 
 We get a couple results, and from experience we know that `GiftData` and `TraitData` are where we want to look.
@@ -21,19 +23,23 @@ We get a couple results, and from experience we know that `GiftData` and `TraitD
 - `TraitData.lua` contains data related to all the effects that can be applied to the player.
 
 In `GiftData` we see that the first match is a table named `GiftOrdering`, which we can safely assume lists all the keepsakes in the rack.
+
 ![](https://imgur.com/VxkIRB0.png)
 
 The second match at first glance doesn't seem relevant to us, as it's the data related to the relationship progression with Cerberus.
+
 ![](https://imgur.com/jBUEfJo.png)
 
 We want to add a new keepsake so we will need to add our keepsake to the `GiftOrdering` table.
 
 Next, in `TraitData` the match is the effect of the keepsake, which increases the player's maximum health.
+
 ![](https://imgur.com/ZN5OnE9.png)
 
 We'll need to create our own and add it to the `TraitData` table.
 
 With this knowledge, we need to create two new files in our mod folder, `GiftData.lua` and `TraitData.lua`. For better organization we'll put them in a new folder called `Data`.
+
 ![](https://imgur.com/LHRUCIQ.png)
 
 The reason we have to make these files is because we can't do what we want from our `main.lua` file, since it is imported in `RoomManager.lua`. If we added our changes there, they would get overwritten when the game loads `GiftData.lua` and `TraitData.lua`.
@@ -140,6 +146,7 @@ GiftData.MyModNpc =
 ```
 
 We reload our save and now we can see a new keepsake has appeared in the rack.
+
 ![](https://imgur.com/8XHpsCH.png)
 
 However we are not adding any new NPC so we don't need most of these lines. After testing, we only need to keep two fields for the keepsake to show up.
@@ -168,6 +175,7 @@ For that we'll need to find 3 things :
 First we'll look for the engine trigger. Thankfully, one of the scripts in the `Scripts` folder is conveniently named `Interactables.lua`, which makes it a good place to start.
 
 And the engine trigger we need is conveniently on line 3.
+
 ![](https://imgur.com/NsCBTIa.png)
 
 We note the engine trigger we'll use is named `OnUsed` for later.
@@ -176,9 +184,11 @@ Now we'll look for the ID of the bed. However, we have no idea what the bed coul
 ![](https://imgur.com/N87A9GU.png)
 
 We search for `can't sleep` and get exactly 1 result, leading to `TakeANapVoiceLines`.
+
 ![](https://imgur.com/sVqvHI4.png)
 
 From there we can search for `TakeANapVoiceLines` and see what uses it. We find two objects use these voicelines, `Bedroom Couch` and `Bed`, with their ID.
+
 ![](https://imgur.com/TWc2gJy.png)
 
 This might not be what we're looking for so we'll need to test it using the engine trigger we found.
@@ -193,6 +203,7 @@ end}
 ```
 
 We reload our save, and when we interact with the bed we see our debug print works.
+
 ![](https://imgur.com/OfVDCH3.png)
 
 The engine trigger works and we have the correct ID, now we only need some code to unlock the keepsake.
@@ -202,9 +213,11 @@ Since `GiftData.lua` contains data related to keepsakes, we can assume `GiftScri
 We search for `unlock` in `GiftScripts.lua` and see if something interesting pops up.
 
 There are no conveniently named `unlock` function, however under the last match we notice a function named `IncrementGiftMeter`.
+
 ![](https://imgur.com/6w5p9NS.png)
 
 If we search for it, we find there's a debug function to max all keepsakes that uses it.
+
 ![](https://imgur.com/wgzT934.png)
 
 We can probably use it for our purpose. Looking at our `GiftData`, if we increment by 1 it should unlock our keepsake.
@@ -226,12 +239,15 @@ We reload our save, interact with the bed, go to the keepsake rack and now our k
 For the effect, we'll make it heal the player by 5 when they go through doors, like the `Chthonic Vitality` mirror option.
 
 So first we will search for `Chthonic Vitality` and see how it works.
+
 ![](https://imgur.com/9jot0cP.png)
 
 We find that it's called `DoorHeal` internally and there are quite a few matches. After going through the results, we notice the mirror option seems to be `DoorHealMetaUpgrade` in `MetaUpgradeData.lua`.
+
 ![](https://imgur.com/8IQwJ9L.png)
 
 Searching for `DoorHealMetaUpgrade`, we get a much shorter list of results, and find a function called `CheckDoorHealTrait` in `RoomManager.lua`.
+
 ![](https://imgur.com/9FNulim.png)
 
 Looking at the code, this appears to be the function that handles `Chthonic Vitality` healing. We need to alter it for our keepsake to function, but we have to do so from our `main.lua` file.
@@ -270,6 +286,7 @@ This bit of code can be broken down to 'if `CheckDoorHealTrait` calls the `round
 And what me make it do is include our keepsake value in the healing that happens when you go through a door.
 
 To test it we'll reload our save, equip our keepsake, start a run, take some damage then take the first door. And as we can see, our mod works.
+
 ![](https://imgur.com/DLASwmi.png)
 
 Now we can remove all the unneeded data in our keepsake trait.
@@ -368,6 +385,7 @@ TraitData.MyModTrait =
 Now the user can set whatever value they like.
 
 However, we quickly notice some issues. Though our keepsake works, it needs a name and a proper description to look legitimate. We also now know what `SignOffData` is.
+
 ![](https://imgur.com/rhRfRgk.png)
 ![](https://imgur.com/IPwXVPA.png)
 
@@ -398,6 +416,7 @@ Since we changed it and there is no corresponding entry in `HelpText`, now it do
 This means we need to add our own entries to `HelpText` to display our name and description in game.
 
 So we'll make a new folder in our mod folder named `Game`, with another folder inside called `Text`. Then in that folder we make a new file called `HelpText.en.sjson`.
+
 ![](https://imgur.com/CDAKCDf.png)
 
 Next, we'll prepare our sjson file for Mod Importer.
@@ -412,6 +431,7 @@ Next, we'll prepare our sjson file for Mod Importer.
 ```
 
 Now we need to replace `?` with the name of the sequence in `HelpText`, which we can find by scrolling all the way up.
+
 ![](https://imgur.com/S0opLDW.png)
 
 The sequence is called `Texts`, so we'll put that name in our sjson file.
@@ -505,6 +525,7 @@ SJSON "Game/Text/HelpText.en.sjson"
 Now to test if it worked we'll close our game, run modimporter, start our game then load our save.
 
 As we can see, everything worked correctly.
+
 ![](https://imgur.com/f06hj1K.png)
 ![](https://imgur.com/yanqVax.png)
 
@@ -572,9 +593,11 @@ TraitData.MyModTrait =
 ```
 
 Now we close our game, run modimporter, start our game and load our save to verify it worked, which it did.
+
 ![](https://imgur.com/w6ecyJs.png)
 
 To test it, we change our `HealValue` to 10 and reload our save.
+
 ![](https://imgur.com/3EFHqze.png)
 
 Now the user can set the value they want and the descripion will reflect the change in game.
@@ -588,6 +611,7 @@ To add our icon we will need import it. We'll search for our current keepsake ic
 We get 4 results in a single file, `GUIAnimations.sjson`. Checking each result, there are 3 different entries.
 
 This means we'll need to repeat what we did for the description. We create a new folder `Animations` in our `MyMod/Game` folder and create the file `GUIAnimations.sjson`.
+
 ![](https://imgur.com/BBE0FPD.png)
 
 In that file we put copies of each entry we found along with the name of the sequence we're importing into, `Animations`.
@@ -655,6 +679,7 @@ Then we edit them, keeping the `Filepath` fields empty for now.
 ```
 
 Now we need to create a package containing our image.
+
 ![](https://imgur.com/VxKi5Kw.png)
 
 This is done with a program called Deppth, made by modder quaerus, and a script to prepare the textures for import, made by modder Erumi.
@@ -675,12 +700,15 @@ To create our package we need to prepare a folder structure. Pick a location on 
 Download Deppth and the texture packing script from the [Hades Modding Discord](https://discord.gg/KuMbyrN).
 
 In the `#files-softwares` channel click the pin icon and you'll find the two download links.
+
 ![](https://imgur.com/xY0vo28.png)
 
 Extract both into your `env` folder and create two new folders, `build` and `img`.
+
 ![](https://imgur.com/jq7Xvhz.png)
 
 In the `img` folder, we'll create a folder named `MyMod` and place our icon inside, which we rename to `MyModIcon`.
+
 ![](https://imgur.com/M1DOTNZ.png)
 
 This will be the path to our icon, which we can put already in our file.
@@ -716,39 +744,50 @@ This will be the path to our icon, which we can put already in our file.
 ```
 
 Back to our `env` folder, right click `texture_packing_erumi.py` then click Edit with Notepad++.
+
 ![](https://imgur.com/OBGIYi6.png)
 
 This opens the file, and there we need to change `SOURCE_DIRECTORY` and `BASENAME` to `img` and `MyMod` respectively.
+
 ![](https://imgur.com/tu8CMFw.png)
 
 With this done, we can save and close the file. Run `texture_packing_erumi.py`, and it should create a few files.
+
 ![](https://imgur.com/iZgo5Pj.png)
 
 Delete `MyMod0.json` and open `MyMod0.atlas.json` with Notepad++. Then, press CTRL+F and go to the Replace tab. Type `.png` in the first bar then click on Replace All, which should replace 1 occurence. Save then close the file.
+
 ![](https://imgur.com/zu4P2wj.png)
 
 In your `build` folder, create 2 folders, `manifest` and `textures`.
+
 ![](https://imgur.com/72cFvVE.png)
 
 Place `MyMod0.atlas.json` inside the `manifest` folder.
+
 ![](https://imgur.com/AI1Y1NZ.png)
 
 In the `textures` folder, create a folder named `atlases`.
+
 ![](https://imgur.com/T2EcDai.png)
 
 Place `MyMod0.png` inside the `atlases` folder.
+
 ![](https://imgur.com/nXaQvRt.png)
 
 Once done, go back to the `env` folder. SHIFT+Right click an empty spot in the window, then click Open Command Prompt window here or Open PowerShell window here.
+
 ![](https://imgur.com/zf7Gjs6.png)
 
 In the command prompt, type and run this command :
 `.\deppth-runner.py pk -s .\build\ -t MyMod.pkg`
 
 You should now have 2 new files in your env folder.
+
 ![](https://imgur.com/GUBLEFt.png)
 
 Our package is made, and we can now import it. In our mod folder we create a new folder `Packages` and place our new files in there.
+
 ![](https://imgur.com/JqamHYR.png)
 
 In our `modfile.txt` we add the following lines :
@@ -800,6 +839,7 @@ TraitData.MyModTrait =
 ```
 
 Now we close our game, run Mod Importer, start our game then load our save. And we can see our icon is displayed in game correctly.
+
 ![](https://imgur.com/JjXkBoh.png)
 ![](https://imgur.com/Dc2O73e.png)
 
